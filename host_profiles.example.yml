@@ -1,0 +1,19 @@
+---
+# Kopieer naar host_profiles.yml
+# Sleutel = hostnaam van je machine
+host-a:
+  vm_name: codeassist_a
+  hostname: codeassist-a
+  memory_boot: 4096
+  cpus: 4
+  vault_size_gb: 20
+  disk_size_gb: 20
+  net_dev:   # leeg = automatisch
+host-b:
+  vm_name: codeassist_b
+  hostname: codeassist-b
+  memory_boot: 6144
+  cpus: 4
+  vault_size_gb: 30
+  disk_size_gb: 20
+  net_dev: enp1s0

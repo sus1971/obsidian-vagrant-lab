@@ -1,0 +1,132 @@
+---
+# Persoonlijke shell-tooling (~/bin, ~/functies, PATH, aliases) declaratief
+# beheerd i.p.v. handmatig in .bashrc bewerkt -- consistent met de rest van
+# deze IaC-opzet, en zo automatisch identiek op beide VM's.
+#
+# Bewust NIET via de vault gesynchroniseerd: sync is async (een
+# aanpassing hier is niet meteen op de andere VM zichtbaar), en de vault is
+# bedoeld voor notitie-data, niet voor shell-tooling. Deze rol maakt dat
+# onderscheid overbodig -- gewoon opnieuw provisionen na een wijziging.
+
+- name: Install tmux (voor alias cl)
+  ansible.builtin.apt:
+    name: tmux
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  tags: [dotfiles]
+
+- name: Ensure ~/bin exists
+  ansible.builtin.file:
+    path: "/home/{{ vault_user }}/bin"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0755"
+  tags: [dotfiles]
+
+# ~/bin/1ssh: hernoemd vanaf ~/bin/ssh (zie obsidian-vagrant-setup.md) -- een
+# map was daar letterlijk "ssh" genoemd en shadowde /usr/bin/ssh zodra ~/bin
+# op PATH stond, wat vagrant ssh deed crashen (childprocess probeerde de map
+# te exec'en). Geen bestand erin heet zelf kaal "ssh", dus veilig op PATH.
+- name: Ensure ~/bin/1ssh exists
+  ansible.builtin.file:
+    path: "/home/{{ vault_user }}/bin/1ssh"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0755"
+  tags: [dotfiles]
+
+# ~/bin/2git: submap met gitscripts veilig op PATH.
+- name: Ensure ~/bin/2git exists
+  ansible.builtin.file:
+    path: "/home/{{ vault_user }}/bin/2git"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0755"
+  tags: [dotfiles]
+
+# ~/bin/update: submap met onderhoudsscripts (aptclean.sh, autoremove.sh,
+# fileinstll.sh, inst.sh, remvpck.sh, updat.sh, updsys.sh) -- geen enkele
+# naam botst met een systeemcommando, dus veilig op PATH.
+- name: Ensure ~/bin/update exists
+  ansible.builtin.file:
+    path: "/home/{{ vault_user }}/bin/update"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0755"
+  tags: [dotfiles]
+
+# ~/.local/bin submap for claude code PATH.
+- name: Ensure ~/.local/bin exists
+  ansible.builtin.file:
+    path: "/home/{{ vault_user }}/.local/bin"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0755"
+  tags: [dotfiles]
+
+- name: Manage PATH block in .bashrc
+  ansible.builtin.blockinfile:
+    path: "/home/{{ vault_user }}/.bashrc"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - dotfiles PATH"
+    block: |
+      export PATH="$HOME/bin:$HOME/bin/1ssh:$HOME/bin/2git:$HOME/bin/update:$HOME/.local/bin:$PATH"
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0644"
+    create: true
+  tags: [dotfiles]
+
+- name: Manage .bash_aliases
+  ansible.builtin.copy:
+    dest: "/home/{{ vault_user }}/.bash_aliases"
+    content: |
+      # Beheerd door Ansible (role dotfiles); niet handmatig bewerken.
+      # Aliases om pwd te veranderen naar het pad wat er staat
+      alias log='cd /var/log'
+      alias v='cd {{ vault_path }}'
+      alias d='cd {{ vault_path }}/docs'
+      alias p='cd {{ vault_path }}/pictures'
+      alias scr='cd ~/scripts'
+      alias b='cd ~/bin'
+
+      #Git alias om git commits binnen te halen
+      alias vpull='git -C {{ vault_path }} pull --ff-only'
+      #Git alias om git commits te pushen
+      alias vpush='git -C {{ vault_path }} push'
+
+      #Tmux sessie voor Claude, in de kluis
+      alias cl='tmux new -As claude -c {{ vault_path }} claude'
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0644"
+  tags: [dotfiles]
+
+# ~/.claude/CLAUDE.md: persoonlijke voorkeuren voor Claude Code, in elke
+# map en elk project. Bewust buiten de vault: gelden ook buiten de kluis.
+- name: Ensure ~/.claude exists
+  ansible.builtin.file:
+    path: "/home/{{ vault_user }}/.claude"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0700"
+  tags: [dotfiles]
+
+- name: Manage ~/.claude/CLAUDE.md
+  ansible.builtin.copy:
+    dest: "/home/{{ vault_user }}/.claude/CLAUDE.md"
+    content: |
+      <!-- Beheerd door Ansible (role dotfiles); niet handmatig bewerken. -->
+      {{ claude_md_content }}
+
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0644"
+  tags: [dotfiles]
+

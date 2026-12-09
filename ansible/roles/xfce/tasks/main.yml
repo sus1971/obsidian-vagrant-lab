@@ -1,0 +1,49 @@
+---
+# Bewust xfce4 zonder xfce4-goodies (scheelt RAM en installatietijd op
+# een desktop met 16GB) — zelfde keuze als in de handmatige opzet.
+
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install XFCE desktop (minimal, no goodies)
+  ansible.builtin.apt:
+    name:
+      - xfce4
+      - xfce4-terminal
+      - lightdm
+    state: present
+
+- name: Set lightdm as default display manager
+  ansible.builtin.debconf:
+    name: lightdm
+    question: shared/default-x-display-manager
+    value: lightdm
+    vtype: select
+
+- name: Create lightdm drop-in directory
+  ansible.builtin.file:
+    path: /etc/lightdm/lightdm.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Configure lightdm autologin
+  ansible.builtin.copy:
+    dest: /etc/lightdm/lightdm.conf.d/50-autologin.conf
+    content: |
+      [Seat:*]
+      autologin-user={{ vault_user }}
+      autologin-user-timeout=0
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Enable lightdm
+  ansible.builtin.systemd:
+    name: lightdm
+    enabled: true
+    state: started
+

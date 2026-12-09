@@ -1,0 +1,83 @@
+---
+# Los vault-volume: staat op een eigen qcow2 (buiten de systeemschijf), zodat
+# een herinstallatie/`vagrant destroy` van de VM zelf de vault niet raakt
+# zolang het storage-bestand op de host bewaard blijft.
+
+- name: Check filesystem present on vault device
+  ansible.builtin.command: blkid -o value -s TYPE {{ vault_device }}
+  register: vault_blkid
+  changed_when: false
+  failed_when: false
+
+- name: Create ext4 filesystem on vault device
+  ansible.builtin.filesystem:
+    fstype: ext4
+    dev: "{{ vault_device }}"
+  when: vault_blkid.stdout == ""
+
+- name: Create vault mount point
+  ansible.builtin.file:
+    path: "{{ vault_mount }}"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0755"
+
+- name: Get UUID of vault device
+  ansible.builtin.command: blkid -o value -s UUID {{ vault_device }}
+  register: vault_uuid
+  changed_when: false
+
+- name: Mount vault volume via fstab (UUID)
+  ansible.posix.mount:
+    path: "{{ vault_mount }}"
+    src: "UUID={{ vault_uuid.stdout }}"
+    fstype: ext4
+    opts: defaults
+    state: mounted
+
+- name: Ensure vault mount owned by user
+  ansible.builtin.file:
+    path: "{{ vault_mount }}"
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    recurse: false
+
+# De kluis is een submap van de schijf; lost+found blijft erbuiten op de root.
+- name: Create vault directory
+  ansible.builtin.file:
+    path: "{{ vault_path }}"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0755"
+# --- Swapfile (ext4, geen partitie) ---------------------------------------
+
+- name: Check if swapfile already exists
+  ansible.builtin.stat:
+    path: "{{ swapfile_path }}"
+  register: swapfile_stat
+
+- name: Create swapfile
+  ansible.builtin.command: fallocate -l {{ swapfile_size_gb }}G {{ swapfile_path }}
+  when: not swapfile_stat.stat.exists
+
+- name: Set swapfile permissions
+  ansible.builtin.file:
+    path: "{{ swapfile_path }}"
+    mode: "0600"
+
+- name: Format swapfile
+  ansible.builtin.command: mkswap {{ swapfile_path }}
+  when: not swapfile_stat.stat.exists
+
+- name: Enable swapfile
+  ansible.builtin.command: swapon {{ swapfile_path }}
+  when: not swapfile_stat.stat.exists
+  changed_when: true
+
+- name: Persist swapfile in fstab
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    line: "{{ swapfile_path }} none swap sw 0 0"
+    state: present

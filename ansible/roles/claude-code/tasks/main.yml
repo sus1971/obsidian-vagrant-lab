@@ -1,0 +1,29 @@
+---
+# Claude Code CLI in de VM zelf — stap E uit claude-code-second-brain-vm.md.
+# Login met het Anthropic-account (Pro-abonnement) blijft een interactieve
+# eenmalige stap (`claude` aanroepen en volgen), dat is bewust niet
+# geautomatiseerd hier.
+
+- name: Install curl and git
+  ansible.builtin.apt:
+    name:
+      - curl
+      - git
+    state: present
+
+- name: Install Claude Code (native installer)
+  ansible.builtin.shell:
+    cmd: set -o pipefail; curl -fsSL https://claude.ai/install.sh | bash
+    executable: /bin/bash
+    creates: "/home/{{ vault_user }}/.local/bin/claude"
+  environment:
+    HOME: "/home/{{ vault_user }}"
+  become: true
+  become_user: "{{ vault_user }}"
+
+- name: Show next manual step
+  ansible.builtin.debug:
+    msg: >-
+      Claude Code CLI geïnstalleerd. Log eenmalig in als {{ vault_user }}:
+      `cd {{ vault_path }} && claude` en volg de login-flow
+      (Anthropic Pro-account, gedeeld quotum met de webinterface).

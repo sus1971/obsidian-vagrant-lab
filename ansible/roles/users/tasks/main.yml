@@ -1,0 +1,74 @@
+---
+# Maakt de dagelijkse-gebruiksaccount ({{ vault_user }}) aan op de gast.
+# De box levert alleen de standaard 'vagrant'-gebruiker; meerdere andere
+# rollen (vault-disk, obsidian, claude-code) verwachten dat
+# {{ vault_user }} al bestaat met een eigen homedir.
+#
+# Bewust GEEN wachtwoord hier ingesteld (blijft locked/onbruikbaar tot
+# jijzelf handmatig `sudo passwd {{ vault_user }}` draait na de eerste
+# `vagrant up`/`vagrant ssh`).
+
+- name: Create primary group for {{ vault_user }}
+  ansible.builtin.group:
+    name: "{{ vault_user }}"
+    state: present
+
+- name: Create user {{ vault_user }}
+  ansible.builtin.user:
+    name: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    groups: sudo,audio,video,cdrom,plugdev,netdev,dip
+    append: true
+    shell: /bin/bash
+    create_home: true
+    home: "/home/{{ vault_user }}"
+    state: present
+    # Geen 'password:' parameter -- account blijft locked totdat jij zelf
+    # een wachtwoord zet. Idempotent: draait de playbook opnieuw, dan wordt
+    # een handmatig gezet wachtwoord niet overschreven/gereset.
+    #
+    # Lid van 'sudo' -- normale Debian-sudo-regels gelden dus gewoon
+    # (wachtwoord vereist bij sudo, geen NOPASSWD-uitzondering toegevoegd).
+    # Zolang er geen wachtwoord gezet is kan {{ vault_user }} sowieso nergens
+    # mee inloggen of sudoën -- zet dat eerst via:
+    #   vagrant ssh          # logt in als 'vagrant'
+    #   sudo passwd {{ vault_user }}
+
+- name: Ensure home directory is actually owned by the user
+  # Ansible's user-module chownt een homedir alleen op het moment dat hij
+  # 'm zelf aanmaakt -- bestond /home/{{ vault_user }} al (bv. resultaat van
+  # een eerdere provisioning-poging vóór deze rol bestond, of van een taak
+  # die de map als bijproduct aanmaakte terwijl {{ vault_user }} nog niet
+  # bestond), dan blijft hij root-eigendom en faalt elke service die als
+  # {{ vault_user }} in zijn eigen homedir probeert te schrijven (bevestigd:
+  # een service als {{ vault_user }} faalde op "mkdir ~/.config: permission
+  # denied" doordat /home/{{ vault_user }} nog root:root was). Expliciet en
+  # idempotent afgedwongen, onafhankelijk van hoe de map ooit ontstond.
+  ansible.builtin.file:
+    path: "/home/{{ vault_user }}"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_user }}"
+    mode: "0750"
+
+# Directe SSH-login als {{ vault_user }} (i.p.v. altijd eerst als 'vagrant'
+# inloggen en dan handmatig 'su - {{ vault_user }}') -- bewust NIET opgelost
+# door config.ssh.username in het Vagrantfile op '{{ vault_user }}' te zetten:
+# op een compleet verse box bestaat {{ vault_user }} nog niet op het moment dat
+# Vagrant zijn allereerste SSH-verbinding opzet (nodig om de provisioners,
+# waaronder deze rol zelf, te kunnen draaien) -- dat zou 'vagrant up' op een
+# geheel nieuwe VM meteen laten vastlopen (kip-ei-probleem). In plaats daarvan:
+# dezelfde, door Vagrant beheerde sleutel die al voor 'vagrant' werkt, ook
+# toestaan voor {{ vault_user }} -- blijft vanzelf kloppen ook als Vagrant die
+# sleutel ooit roteert (config.ssh.insert_key), want dit leest 'm elke keer
+# opnieuw over uit vagrant's eigen authorized_keys i.p.v. 'm hier hard te coderen.
+- name: Read vagrant user's authorized_keys (dezelfde, door Vagrant beheerde sleutel)
+  ansible.builtin.slurp:
+    src: /home/vagrant/.ssh/authorized_keys
+  register: vagrant_authorized_keys
+
+- name: Allow that same SSH key to log in directly as {{ vault_user }}
+  ansible.posix.authorized_key:
+    user: "{{ vault_user }}"
+    state: present
+    key: "{{ vagrant_authorized_keys.content | b64decode }}"

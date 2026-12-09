@@ -1,0 +1,6 @@
+firewall_lan_if: eth1
+firewall_mgmt_if: eth0
+firewall_lan_cidr: 172.16.10.0/24
+firewall_git_host: 192.0.2.10
+firewall_git_port: 22
+firewall_block_lan_via_mgmt: true

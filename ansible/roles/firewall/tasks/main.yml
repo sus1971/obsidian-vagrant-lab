@@ -1,0 +1,26 @@
+- name: git-host is ingesteld
+  ansible.builtin.assert:
+    that:
+      - firewall_git_host != "192.0.2.10"
+    fail_msg: "Zet local.yml aan"
+
+- name: nftables aanwezig
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+
+- name: regels plaatsen (met syntaxcheck)
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: nft -c -f %s
+  notify: herstart nftables
+
+- name: nftables aan en actief
+  ansible.builtin.systemd:
+    name: nftables
+    enabled: true
+    state: started

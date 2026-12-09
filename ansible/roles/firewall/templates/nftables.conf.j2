@@ -1,0 +1,18 @@
+#!/usr/sbin/nft -f
+add table inet codeassist
+delete table inet codeassist
+
+table inet codeassist {
+  chain output {
+    type filter hook output priority 0; policy accept;
+
+    oifname "{{ firewall_lan_if }}" ct state established,related accept
+    oifname "{{ firewall_lan_if }}" ip daddr {{ firewall_git_host }} tcp dport {{ firewall_git_port }} accept
+    oifname "{{ firewall_lan_if }}" udp dport 67 accept
+    oifname "{{ firewall_lan_if }}" drop
+{% if firewall_block_lan_via_mgmt %}
+    oifname "{{ firewall_mgmt_if }}" ip daddr {{ firewall_git_host }} tcp dport {{ firewall_git_port }} accept
+    oifname "{{ firewall_mgmt_if }}" ip daddr {{ firewall_lan_cidr }} drop
+{% endif %}
+  }
+}

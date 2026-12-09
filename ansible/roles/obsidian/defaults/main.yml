@@ -1,0 +1,6 @@
+---
+# Gepinde Obsidian-versie. Wijzig versie en checksum altijd samen.
+# Checksum bepalen: curl -fsSL <obsidian_deb_url> | sha256sum
+obsidian_version: "1.15.1"
+obsidian_deb_sha256: "f77b6dfc8c040214f2febad2b1b9b051b6a838a47b0f4fb90a31cfcb79b8fcec"
+obsidian_deb_url: "https://github.com/obsidianmd/obsidian-releases/releases/download/v{{ obsidian_version }}/obsidian_{{ obsidian_version }}_amd64.deb"

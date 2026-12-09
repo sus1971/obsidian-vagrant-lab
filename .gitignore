@@ -1,0 +1,9 @@
+/*
+!/.gitignore
+!/Vagrantfile
+!/README.md
+!/ansible/
+*.bak
+ansible/group_vars/all/local.yml
+!/host_profiles.example.yml
+!/LICENSE
