@@ -9,7 +9,6 @@
 - name: Enable spice-vdagentd
   ansible.builtin.systemd:
     name: spice-vdagentd
-    enabled: true
     state: started
 
 - name: Enable qemu-guest-agent
