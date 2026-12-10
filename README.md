@@ -36,6 +36,7 @@ De sleutel is de hostnaam van de machine waarop je `vagrant` draait. Onbekende h
 | `vault_size_gb` | Grootte van het vault-volume |
 | `disk_size_gb` | Grootte van de systeemschijf |
 | `net_dev` | Interface voor macvtap. Leeg: de interface van de default-route, bepaald bij elke `vagrant up`. |
+| `cpu_model` | Optioneel vast CPU-model. Zonder dit veld: `host-model`. |
 
 Forceer een interface met `VAGRANT_NET_DEV=<interface>`.
 
