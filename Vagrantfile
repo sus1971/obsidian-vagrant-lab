@@ -105,7 +105,12 @@ Vagrant.configure("2") do |config|
     # features niet volledig door KVM ondersteund wordt. host-model is
     # veiliger: virtualisatie-vriendelijke featureset die zo dicht mogelijk
     # bij de host-CPU blijft zonder de exotische randjes 1-op-1 door te geven.
-    libvirt.cpu_mode = "host-model"
+    if profile[:cpu_model]
+      libvirt.cpu_mode = "custom"
+      libvirt.cpu_model = profile[:cpu_model]
+    else
+      libvirt.cpu_mode = "host-model"
+    end
 
     # De box generic/debian12 vraagt zelf (via een Vagrantfile-fragment dat IN
     # de box gebakken zit, niet iets uit dit project) om een TPM-passthrough-

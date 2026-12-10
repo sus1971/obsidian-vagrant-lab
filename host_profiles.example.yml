@@ -17,3 +17,4 @@ host-b:
   vault_size_gb: 30
   disk_size_gb: 20
   net_dev: enp1s0
+  # cpu_model: IvyBridge-IBRS
