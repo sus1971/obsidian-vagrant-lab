@@ -5,13 +5,13 @@
 - name: Download Obsidian .deb
   ansible.builtin.get_url:
     url: "{{ obsidian_deb_url }}"
-    dest: "/tmp/obsidian_{{ obsidian_version }}_amd64.deb"
+    dest: "/var/cache/obsidian_{{ obsidian_version }}_amd64.deb"
     checksum: "sha256:{{ obsidian_deb_sha256 }}"
     mode: "0644"
 
 - name: Install Obsidian
   ansible.builtin.apt:
-    deb: "/tmp/obsidian_{{ obsidian_version }}_amd64.deb"
+    deb: "/var/cache/obsidian_{{ obsidian_version }}_amd64.deb"
     state: present
 
 - name: Ensure user applications dir exists
