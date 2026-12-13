@@ -6,9 +6,9 @@
       - qemu-guest-agent
     state: present
 
-- name: Enable spice-vdagentd
+- name: Start spice-vdagentd.socket
   ansible.builtin.systemd:
-    name: spice-vdagentd
+    name: spice-vdagentd.socket
     state: started
 
 - name: Enable qemu-guest-agent
