@@ -160,7 +160,7 @@ Vagrant.configure("2") do |config|
   # `private_network`. Dat werd in claude-code-second-brain-vm.md expliciet
   # afgewezen: virbr0/192.168.122.0-24 is alleen bereikbaar vanaf de host
   # zelf, niet vanaf de rest van het LAN of de andere host. Macvtap geeft de
-  # VM een eigen IP op het echte thuis-LAN (172.16.10.0/24), net als de
+  # VM een eigen IP op het echte thuis-LAN, net als de
   # handmatige opzet.
   #
   # Kanttekening (ook al bekend uit de handmatige opzet): met macvtap kan de

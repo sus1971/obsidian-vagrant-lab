@@ -45,6 +45,7 @@ Forceer een interface met `VAGRANT_NET_DEV=<interface>`.
 | Variabele | Betekenis |
 |---|---|
 | `firewall_git_host` | IP van je git-server. De firewall laat alleen dat adres door op het LAN. Verplicht: de rol stopt als de waarde nog `192.0.2.10` is. |
+| `firewall_lan_cidr` | Je LAN-bereik. Verplicht. |
 | `claude_md_content` | Optioneel. Inhoud van `~/.claude/CLAUDE.md` in de VM. De default is een neutraal voorbeeld. |
 
 ## Gebruik
