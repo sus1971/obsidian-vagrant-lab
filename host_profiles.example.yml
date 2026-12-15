@@ -1,6 +1,6 @@
 ---
-# Kopieer naar host_profiles.yml
-# Sleutel = hostnaam van je machine
+# Copy to host_profiles.yml
+# Key = hostname of your machine
 host-a:
   vm_name: codeassist_a
   hostname: codeassist-a
@@ -8,7 +8,7 @@ host-a:
   cpus: 4
   vault_size_gb: 20
   disk_size_gb: 20
-  net_dev:   # leeg = automatisch
+  net_dev:   # empty = automatic
 host-b:
   vm_name: codeassist_b
   hostname: codeassist-b

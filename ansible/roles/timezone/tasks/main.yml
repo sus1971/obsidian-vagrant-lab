@@ -1,5 +1,5 @@
 ---
-- name: Tijdzone Europe/Amsterdam
+- name: Set time zone Europe/Amsterdam
   community.general.timezone:
     name: Europe/Amsterdam
   become: true

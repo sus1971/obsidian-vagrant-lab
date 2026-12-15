@@ -1,6 +1,6 @@
 ---
-# Externe collecties die de rollen gebruiken (mount, authorized_key, timezone).
-# Installeren met: ansible-galaxy collection install -r ansible/requirements.yml
+# External collections used by the roles (mount, authorized_key, timezone).
+# Install with: ansible-galaxy collection install -r ansible/requirements.yml
 collections:
   - name: ansible.posix
     version: "2.2.2"

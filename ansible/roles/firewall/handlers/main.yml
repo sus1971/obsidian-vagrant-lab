@@ -1,4 +1,4 @@
-- name: herstart nftables
+- name: Restart nftables
   ansible.builtin.systemd:
     name: nftables
     state: restarted
