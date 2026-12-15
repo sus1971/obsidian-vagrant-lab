@@ -1,6 +1,6 @@
-# Alleen nodig als je het playbook los van Vagrant wilt draaien
-# (bv. tegen een bestaande codeassist_a / codeassist_b VM).
-# Kopieer naar hosts.yml en vul IP's in.
+# Only needed if you want to run the playbook without Vagrant
+# (e.g. against an existing codeassist_a / codeassist_b VM).
+# Copy to hosts.yml and fill in the IPs.
 all:
   hosts:
     codeassist_a:

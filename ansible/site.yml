@@ -1,7 +1,7 @@
 ---
-# Playbook voor de Obsidian + Claude Code "second brain" VM's.
-# Wordt aangeroepen door Vagrant's ansible-provisioner, maar is ook los
-# bruikbaar tegen een bestaande VM (zie ansible/inventory/hosts.example.yml).
+# Playbook for the Obsidian + Claude Code "second brain" VMs.
+# Called by Vagrant's ansible provisioner, but also usable on its own
+# against an existing VM (see ansible/inventory/hosts.example.yml).
 
 - name: Configure Obsidian + Claude Code second-brain VM
   hosts: all
@@ -9,8 +9,8 @@
   vars:
     vault_user: frank
     vault_device: "/dev/vdb"
-    vault_mount: "/home/{{ vault_user }}/mntpoint_vault" # mountpoint van de vaultschijf (lost+found) staat hier
-    vault_path: "{{ vault_mount }}/vault"     # de kluis zelf: Obsidian, Claude Code
+    vault_mount: "/home/{{ vault_user }}/mntpoint_vault" # mount point of the vault disk (lost+found lives here)
+    vault_path: "{{ vault_mount }}/vault"     # the vault itself: Obsidian, Claude Code
     swapfile_path: "/swapfile"
     swapfile_size_gb: 4
 

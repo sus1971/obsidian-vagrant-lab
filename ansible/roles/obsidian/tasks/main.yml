@@ -1,6 +1,6 @@
 ---
-# Obsidian staat op een vaste versie (zie defaults/main.yml).
-# Nieuwe versie: pas obsidian_version en obsidian_deb_sha256 aan.
+# Obsidian is pinned to a fixed version (see defaults/main.yml).
+# New version: change obsidian_version and obsidian_deb_sha256.
 
 - name: Download Obsidian .deb
   ansible.builtin.get_url:

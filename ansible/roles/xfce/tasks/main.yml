@@ -1,6 +1,6 @@
 ---
-# Bewust xfce4 zonder xfce4-goodies (scheelt RAM en installatietijd op
-# een desktop met 16GB) — zelfde keuze als in de handmatige opzet.
+# Deliberately xfce4 without xfce4-goodies (saves RAM and install time
+# on a desktop with 16 GB). Same choice as in the manual setup.
 
 - name: Update apt cache
   ansible.builtin.apt:

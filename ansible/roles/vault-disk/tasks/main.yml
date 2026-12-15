@@ -1,7 +1,7 @@
 ---
-# Los vault-volume: staat op een eigen qcow2 (buiten de systeemschijf), zodat
-# een herinstallatie/`vagrant destroy` van de VM zelf de vault niet raakt
-# zolang het storage-bestand op de host bewaard blijft.
+# Separate vault volume: lives on its own qcow2 (outside the system
+# disk), so a reinstall or `vagrant destroy` of the VM itself does not
+# touch the vault, as long as the storage file is kept on the host.
 
 - name: Check filesystem present on vault device
   ansible.builtin.command: blkid -o value -s TYPE {{ vault_device }}
@@ -43,7 +43,8 @@
     group: "{{ vault_user }}"
     recurse: false
 
-# De kluis is een submap van de schijf; lost+found blijft erbuiten op de root.
+# The vault is a subdirectory of the disk; lost+found stays outside it,
+# at the root.
 - name: Create vault directory
   ansible.builtin.file:
     path: "{{ vault_path }}"
@@ -51,7 +52,7 @@
     owner: "{{ vault_user }}"
     group: "{{ vault_user }}"
     mode: "0755"
-# --- Swapfile (ext4, geen partitie) ---------------------------------------
+# --- Swapfile (ext4, no partition) ----------------------------------------
 
 - name: Check if swapfile already exists
   ansible.builtin.stat:
